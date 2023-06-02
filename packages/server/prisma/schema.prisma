@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ExtendedProfile {
+  id        String @id @default(cuid())
+  biography String
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String @unique
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String?
+  password     String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  profileViews Int              @default(0)
+  role         Role             @default(ADMIN)
+  coinflips    Boolean[]        @default([false])
+  posts        Post[]
+  profile      ExtendedProfile?
+  Team         Team[]
+  clients      Organization[]
+  userRole     UserRole?        @relation(fields: [userRoleId], references: [id])
+  userRoleId   String?
+  TeamMember   TeamMember[]
+}
+
+model Organization {
+  id                String @id @default(cuid())
+  name              String
+  orgTeam           Team[]
+  orgOwner          User?  @relation(fields: [organizationOwner], references: [id])
+  organizationOwner String
+}
+
+model TeamRole {
+  id         String       @id @default(cuid())
+  name       String
+  key        String       @unique
+  features   String[]
+  teamMember TeamMember[]
+}
+
+model UserRole {
+  id         String       @id @default(cuid())
+  name       String
+  key        String       @unique
+  features   String[]
+  users      User[]
+  teamMember TeamMember[]
+}
+
+model TeamMember {
+  id              String  @id @default(cuid())
+  defaultUserRole Boolean @default(false)
+  teamMemberUser  User    @relation(fields: [user], references: [id])
+  user            String
+
+  teamRole   TeamRole? @relation(fields: [teamRoleId], references: [id])
+  teamRoleId String?
+
+  userRole   UserRole? @relation(fields: [userRoleId], references: [id])
+  userRoleId String?
+  team       Team?     @relation(fields: [teamId], references: [id])
+  teamId     String?
+}
+
+model Team {
+  id             String        @id @default(cuid())
+  name           String
+  user           User          @relation(fields: [createdBy], references: [id])
+  createdBy      String
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId String?
+  teamMembers    TeamMember[]
+}
+
+model Post {
+  id         String     @id @default(cuid())
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  title      String
+  content    String
+  published  Boolean    @default(false)
+  viewCount  Int        @default(0)
+  author     User?      @relation(fields: [authorId], references: [id])
+  authorId   String?
+  comments   Json?
+  likes      Int        @default(0)
+  categories Category[]
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String @unique
+  posts Post[]
+}
+
+model ExtendedPlan {
+  id     String @id @default(cuid())
+  name   String
+  plan   Plan   @relation(fields: [planId], references: [id])
+  planId String @unique
+}
+
+model Price {
+  id     String @id @default(cuid())
+  name   String
+  plan   Plan   @relation(fields: [planId], references: [id])
+  planId String @unique
+}
+
+model Plan {
+  id           String        @id @default(cuid())
+  extendedPlan ExtendedPlan?
+  price        Price?
+}
+
+enum Currency {
+  USD
+  PKR
+}
+
+enum Role {
+  USER
+  ADMIN
+}
