@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   "scripts": {
     "buildd": "pnpm run clean && tsc -p ./tsconfig.shared.json",
-    "build": "tsc -b",
+    "build": "node init && tsc -b",
     "clean": "rm -rf distribution",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
